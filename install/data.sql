@@ -6,6 +6,7 @@
 
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
+-- Optional: MySQL 8 non-privileged users may lack SESSION_VARIABLES_ADMIN; installer skips failures.
 SET SESSION innodb_strict_mode = 0;
 
 -- ----------------------------

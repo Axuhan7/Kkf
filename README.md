@@ -18,6 +18,10 @@ ThinkPHP 5.0.24 + Workerman 推送。本仓库已做漏洞加固，详见 [SECUR
 ### 快速配置
 
 ```bash
+# 解压前端静态资源（Pusher / jQuery / Layui / 图片；仓库内为 .rar）
+# 需系统有 unrar 或 unrar-free
+bash install/extract_assets.sh
+
 # 全新网页安装前先删锁
 rm -f install/install.lock
 
@@ -27,7 +31,7 @@ cp .env.example .env
 ```
 
 新装数据库请导入 `install/data.sql`。  
-网页安装：打开 `https://你的域名/安装.php`（装完请删除该文件）。
+网页安装：打开 `https://你的域名/安装.php`（装完请删除该文件；安装器也会尝试解压前端资源）。
 
 推送：
 

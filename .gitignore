@@ -6,5 +6,20 @@ runtime/log/*
 runtime/ai_lock/*
 !runtime/.gitkeep
 
+# Extracted from public/**/*.rar via install/extract_assets.sh
+public/assets/libs/
+public/assets/images/
+public/assets/mobile/
+public/assets/style1/
+public/assets/ueditor/
+public/assets/ueditor2/
+public/assets/upload/
+public/layuiadmin/
+public/plugins/
+public/style/
+public/zxkf/
+public/upload/
+public/uploads/
+
 ymwl_pusher/vendor/workerman/*.pid
 ymwl_pusher/vendor/workerman/workerman.log

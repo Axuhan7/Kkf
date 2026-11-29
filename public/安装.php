@@ -84,6 +84,7 @@ function executeSqlFile($host, $port, $user, $pass, $dbname, $sqlFile) {
         return ['success' => false, 'msg' => '数据库连接失败: ' . mysqli_connect_error()];
     }
     @mysqli_query($conn, "SET NAMES utf8mb4");
+    // MySQL 8 普通账号可能无 SESSION_VARIABLES_ADMIN，失败可忽略（仅放宽建表校验）
     @mysqli_query($conn, "SET SESSION innodb_strict_mode = 0");
     
     $sql = file_get_contents($sqlFile);
@@ -107,6 +108,11 @@ function executeSqlFile($host, $port, $user, $pass, $dbname, $sqlFile) {
     foreach ($statements as $statement) {
         $statement = trim($statement);
         if ($statement === '' || strpos($statement, '--') === 0) {
+            continue;
+        }
+        // 会话级可选开关：无权限时跳过，避免 MySQL 8 非特权用户装库失败
+        if (preg_match('/^SET\s+(SESSION\s+)?innodb_strict_mode\s*=/i', $statement)) {
+            @mysqli_query($conn, $statement);
             continue;
         }
         if (!@mysqli_query($conn, $statement)) {
@@ -232,7 +238,10 @@ function writeEnvConfig($host, $port, $user, $pass, $dbname, $domain) {
     if (!$hostName) {
         $hostName = 'your-domain.com';
     }
-    $wss = preg_replace('#^https?://#i', 'wss://', $domain);
+    // http 站点用 ws://，https 站点用 wss://（本地无证书时避免浏览器/进程踩坑）
+    $wss = preg_match('#^https://#i', $domain)
+        ? preg_replace('#^https://#i', 'wss://', $domain)
+        : preg_replace('#^https?://#i', 'ws://', $domain);
     $quote = function ($v) {
         $v = str_replace(['\\', '"'], ['\\\\', '\\"'], (string)$v);
         return '"' . $v . '"';
@@ -299,6 +308,86 @@ function createInstallLock() {
         return ['success' => true, 'msg' => '安装锁创建成功'];
     }
     return ['success' => false, 'msg' => '安装锁创建失败，请检查目录权限'];
+}
+
+/**
+ * 解压仓库内前端 .rar（Pusher/jQuery/Layui/图片等）。缺 unrar 时跳过并提示。
+ */
+function extractFrontendAssets() {
+    $root = dirname(__DIR__);
+    $public = $root . '/public';
+    $jobs = [
+        [$public . '/assets/libs.rar', $public . '/assets/libs'],
+        [$public . '/assets/images.rar', $public . '/assets/images'],
+        [$public . '/assets/mobile.rar', $public . '/assets/mobile'],
+        [$public . '/assets/style1.rar', $public . '/assets/style1'],
+        [$public . '/assets/ueditor.rar', $public . '/assets/ueditor'],
+        [$public . '/assets/ueditor2.rar', $public . '/assets/ueditor2'],
+        [$public . '/assets/upload.rar', $public . '/assets/upload'],
+        [$public . '/layuiadmin.rar', $public . '/layuiadmin'],
+        [$public . '/plugins.rar', $public . '/plugins'],
+        [$public . '/style.rar', $public . '/style'],
+        [$public . '/zxkf.rar', $public . '/zxkf'],
+        [$public . '/caches.rar', $public . '/caches'],
+        [$public . '/upload.rar', $public . '/upload'],
+        [$public . '/uploads.rar', $public . '/uploads'],
+    ];
+    $need = [];
+    foreach ($jobs as $job) {
+        list($archive, $dest) = $job;
+        if (!is_file($archive)) {
+            continue;
+        }
+        if (is_dir($dest) && count(array_diff(scandir($dest) ?: [], ['.', '..'])) > 0) {
+            continue;
+        }
+        $need[] = $job;
+    }
+    if (!$need) {
+        return ['success' => true, 'msg' => '前端资源已就绪'];
+    }
+    $bin = '';
+    foreach (['unrar', 'unrar-free'] as $cand) {
+        $out = [];
+        $code = 1;
+        @exec('command -v ' . escapeshellarg($cand) . ' 2>/dev/null', $out, $code);
+        if ($code === 0 && !empty($out[0])) {
+            $bin = $out[0];
+            break;
+        }
+    }
+    if ($bin === '') {
+        return [
+            'success' => false,
+            'msg' => '缺少 unrar/unrar-free，请先安装后执行: bash install/extract_assets.sh（否则 Pusher/静态资源 404）',
+        ];
+    }
+    $failed = [];
+    foreach ($need as $job) {
+        list($archive, $dest) = $job;
+        $dir = dirname($archive);
+        $base = basename($archive);
+        $cmd = (strpos($bin, 'unrar-free') !== false)
+            ? 'cd ' . escapeshellarg($dir) . ' && ' . escapeshellarg($bin) . ' -x ' . escapeshellarg($base) . ' 2>&1'
+            : 'cd ' . escapeshellarg($dir) . ' && ' . escapeshellarg($bin) . ' x -o+ ' . escapeshellarg($base) . ' 2>&1';
+        $out = [];
+        $code = 0;
+        @exec($cmd, $out, $code);
+        if ($code !== 0 || (is_dir($dest) === false)) {
+            // unrar-free 可能非 0 但仍解压成功；以目标目录为准
+            if (!is_dir($dest) || count(array_diff(scandir($dest) ?: [], ['.', '..'])) === 0) {
+                $failed[] = $base;
+            }
+        }
+    }
+    $pusherOk = is_file($public . '/assets/libs/push/pusher.min.js');
+    if (!$pusherOk || $failed) {
+        return [
+            'success' => false,
+            'msg' => '前端资源解压不完整: ' . implode(',', $failed) . '；请运行 bash install/extract_assets.sh',
+        ];
+    }
+    return ['success' => true, 'msg' => '前端资源解压完成'];
 }
 
 function replaceDomainInFiles($domain) {
@@ -447,6 +536,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$result['success']) {
                 $response = ['success' => false, 'msg' => $result['msg']];
             } else {
+                // 先解压前端资源（失败不阻断装库，但会写入提示）
+                $assetsResult = extractFrontendAssets();
                 $result = executeSqlFile($host, $port, $user, $pass, $dbname, SQL_FILE);
                 if (!$result['success']) {
                     $response = ['success' => false, 'msg' => $result['msg']];
@@ -474,8 +565,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     'admin_pass' => $adminPass,
                                     'pusher_msg' => $pusherResult['msg'],
                                     'pusher_success' => $pusherResult['success'],
+                                    'assets_msg' => $assetsResult['msg'],
+                                    'assets_success' => $assetsResult['success'],
                                 ];
-                                $response = ['success' => true, 'msg' => '安装完成！', 'redirect' => './' . rawurlencode(basename(__FILE__)) . '?step=2'];
+                                $msg = '安装完成！';
+                                if (empty($assetsResult['success'])) {
+                                    $msg .= '（注意：' . $assetsResult['msg'] . '）';
+                                }
+                                $response = ['success' => true, 'msg' => $msg, 'redirect' => './' . rawurlencode(basename(__FILE__)) . '?step=2'];
                             }
                         }
                     }
@@ -1575,6 +1672,12 @@ if ($step == 1) {
                         <div class="info-item"><span class="info-label">聊天通用链接</span><span class="info-value" style="word-break: break-all;"><a href="<?php echo htmlspecialchars($info['domain']); ?>/index/index/home?business_id=1&theme=6a59ff" target="_blank" style="color: #333; text-decoration: underline;"><?php echo htmlspecialchars($info['domain']); ?>/index/index/home?business_id=1&theme=6a59ff</a></span></div>
                         <div class="info-item"><span class="info-label">IP限制管理</span><span class="info-value" style="word-break: break-all;"><a href="<?php echo htmlspecialchars($info['domain']); ?>/platform/adminIp/index" target="_blank" style="color: #333; text-decoration: underline;"><?php echo htmlspecialchars($info['domain']); ?>/platform/adminIp/index</a></span></div>
                     </div>
+                    <?php if (isset($info['assets_msg'])): ?>
+                    <div class="info-box" style="background: <?php echo !empty($info['assets_success']) ? '#f6ffed' : '#fff7e6'; ?>; border-color: <?php echo !empty($info['assets_success']) ? '#b7eb8f' : '#ffd591'; ?>;">
+                        <div class="info-title" style="color: <?php echo !empty($info['assets_success']) ? '#389e0d' : '#d46b08'; ?>;">前端资源</div>
+                        <p style="font-size: 13px; color: #666; line-height: 1.8;"><?php echo !empty($info['assets_success']) ? '✓' : '⚠'; ?> <?php echo htmlspecialchars($info['assets_msg']); ?><?php if (empty($info['assets_success'])): ?><br>请在项目根目录执行：<code style="background:#f0f0f0;padding:2px 6px;border-radius:4px;">bash install/extract_assets.sh</code><?php endif; ?></p>
+                    </div>
+                    <?php endif; ?>
                     <div class="info-box" style="background: <?php echo $info['pusher_success'] ? '#f6ffed' : '#fff7e6'; ?>; border-color: <?php echo $info['pusher_success'] ? '#b7eb8f' : '#ffd591'; ?>;">
                         <div class="info-title" style="color: <?php echo $info['pusher_success'] ? '#389e0d' : '#d46b08'; ?>;">Pusher服务状态</div>
                         <p style="font-size: 13px; color: #666; line-height: 1.8;">
