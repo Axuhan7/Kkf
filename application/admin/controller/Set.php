@@ -1096,16 +1096,25 @@ class Set extends Base
     {
         $post = $this->request->post();
         $login = session('Msg');
+        if (empty($login) || empty($post['visiter_id'])) {
+            return ['code' => 1, 'msg' => '参数错误', 'data' => null];
+        }
         $res = model('visiter')->where(['visiter_id'=>$post['visiter_id'],'business_id' => $login['business_id']])->find();
-        if($res['extends']){
-            $res['extends']=json_decode($res['extends'],true);
+        if (!$res) {
+            return ['code' => 1, 'msg' => '访客不存在', 'data' => null];
         }
-        $res['area']='';
-        if($res['ip']){
-            $res['area']=Ip::find($res['ip']);
+        $dataRow = is_object($res) && method_exists($res, 'toArray') ? $res->toArray() : (array)$res;
+        if (!empty($dataRow['extends'])) {
+            $decoded = json_decode($dataRow['extends'], true);
+            $dataRow['extends'] = is_array($decoded) ? $decoded : [];
         }
-        $data = ['code' => 0, 'data' => $res];
-        return $data;
+        $dataRow['area'] = '';
+        if (!empty($dataRow['ip'])) {
+            $area = Ip::find($dataRow['ip']);
+            // Ip::find returns array; keep as array for frontend, never leak raw failures
+            $dataRow['area'] = is_array($area) ? $area : (string)$area;
+        }
+        return ['code' => 0, 'data' => $dataRow];
     }
 
     /**
@@ -1119,15 +1128,10 @@ class Set extends Base
         $visiter_id = $post['sdata']['visiter_id'];
         $res = model('queue')->where('visiter_id', $visiter_id)->where('business_id', $login['business_id'])->where('service_id', $login['service_id'])->find();
 
-        // var_dump($res['state']);exit;
-
-        $sdata = model('visiter')->where('visiter_id', $visiter_id)->where('business_id', $login['business_id'])->find();
-
-        $chats = model('chats')->where(['visiter_id' => $visiter_id, 'service_id' => $login['service_id'], 'direction' => 'to_service'])->group('cid desc')->find();
-
-        if ($res['state'] == 'complete') {
-
-            $res = model('queue')->where('visiter_id', $visiter_id)->where('business_id', $login['business_id'])->update(['state' => 'normal']);
+        // Previously queried unused visiter/chats rows with invalid MySQL
+        // `GROUP BY cid desc` (syntax error on MySQL 8). Only queue state is needed.
+        if ($res && $res['state'] == 'complete') {
+            model('queue')->where('visiter_id', $visiter_id)->where('business_id', $login['business_id'])->update(['state' => 'normal']);
         }
 
         $data = ['code' => 0, 'msg' => 'success'];
