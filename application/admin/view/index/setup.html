@@ -351,9 +351,9 @@
                 <div class="layui-form-item">
                     <label class="layui-form-label">排队提示文案</label>
                     <div class="layui-input-block">
-                        <input type="text" name="queue_tip_text" placeholder="通知 ： 现在还有{num} 人在排队，请等待 ...."
-                               autocomplete="off" class="layui-input" value="{$info['queue_tip_text']|default='通知 ： 现在还有{num} 人在排队，请等待 ....'}">
-                        <div style="color: #636c72;">可用占位符 <code>{num}</code> 表示当前排队人数</div>
+                        <input type="text" name="queue_tip_text" placeholder="通知 ： 现在还有{literal}{num}{/literal} 人在排队，请等待 ...."
+                               autocomplete="off" class="layui-input" value="{$info.queue_tip_text}">
+                        <div style="color: #636c72;">可用占位符 <code>{literal}{num}{/literal}</code> 表示当前排队人数</div>
                     </div>
                 </div>
                 <div class="layui-form-item">

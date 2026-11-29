@@ -879,6 +879,13 @@ $content='';
             $this->redirect('admin/index/index');
         }
         $res = model("business")->where('id', $login['business_id'])->find();
+        // 模板勿直接写 {num} 默认值（ThinkPHP 会当变量解析）；在控制器补默认文案
+        if (empty($res['queue_tip_text'])) {
+            $res['queue_tip_text'] = '通知 ： 现在还有{num} 人在排队，请等待 ....';
+        }
+        if (empty($res['offline_greeting'])) {
+            $res['offline_greeting'] = '您好，客服当前不在线，留言后我们会尽快回复。';
+        }
 
         $this->assign('video', $res['video_state']);
         $this->assign('info', $res);
