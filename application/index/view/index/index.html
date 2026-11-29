@@ -725,6 +725,9 @@
             });
         }
 
+        // 首次进入页面必须连接推送（此前仅在断线重连时调用，导致访客端实时消息不生效）
+        wolive_connect();
+
         function info(){
             layer.tips("将您剪切好的图片粘贴到输入框即可", "#paste", {tips: [1, '#9EC6EA'],area: '215px'});
         }
