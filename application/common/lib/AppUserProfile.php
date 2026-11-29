@@ -311,6 +311,13 @@ class AppUserProfile
         if ($phone !== '') {
             $update['tel'] = $phone;
         }
+        // 再次进线/同步时刷新 IP（App 服务端 sync 后，用户真实打开页面时再写客户端 IP）
+        if (!empty($meta['ip'])) {
+            $update['ip'] = self::clip((string)$meta['ip'], 64);
+        }
+        if (!empty($meta['from_url'])) {
+            $update['from_url'] = self::clip((string)$meta['from_url'], 255);
+        }
 
         $extends = ['source' => 'app_sync'];
         if ($existing && !empty($existing['extends'])) {

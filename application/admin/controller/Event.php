@@ -817,8 +817,26 @@ class Event extends Controller
                 }
 
 
-                // 替换成最新头像
-                $newvisiter = model('visiter')->where(['visiter_id' => $visiter_id, 'business_id' => $business_id])->update(array_filter(['avatar' => $arr['avatar'],'visiter_name' => $arr['visiter_name']]));
+                // 刷新头像/昵称，并更新进线 IP、来源、在线状态（App 先 sync 再进线时尤其重要）
+                $touch = array_filter([
+                    'avatar' => $arr['avatar'],
+                    'visiter_name' => $arr['visiter_name'],
+                    'ip' => $arr['ip'],
+                    'from_url' => $arr['from_url'],
+                    'state' => 'online',
+                ]);
+                $prevExt = [];
+                if (!empty($visiter['extends'])) {
+                    $decodedExt = json_decode($visiter['extends'], true);
+                    if (is_array($decodedExt)) {
+                        $prevExt = $decodedExt;
+                    }
+                }
+                $uaExt = json_decode($arr['extends'], true);
+                if (is_array($uaExt)) {
+                    $touch['extends'] = json_encode(array_merge($prevExt, $uaExt), JSON_UNESCAPED_UNICODE);
+                }
+                model('visiter')->where(['visiter_id' => $visiter_id, 'business_id' => $business_id])->update($touch);
                 // 最后一次服务的客服id
                 $service_id = $service['service_id'];
 
@@ -929,8 +947,31 @@ class Event extends Controller
             $visiter = model('visiter')->where(['visiter_id' => $visiter_id, 'business_id' => $business_id])->find();
 
             if ($visiter) {
-                // 替换成最新头像 'login_times'=> ['exp','login_times+1']
-                model('visiter')->where(['visiter_id' => $visiter_id, 'business_id' => $business_id])->update(array_filter(['avatar' => $arr['avatar'],'login_times'=>Db::raw('login_times+1'),'visiter_name' => $arr['visiter_name']]));
+                // 老用户进线：刷新资料 + IP/来源/设备 + 在线状态（兼容 App 先调 sync 再开聊）
+                $touch = [
+                    'login_times' => Db::raw('login_times+1'),
+                    'ip' => $arr['ip'],
+                    'from_url' => $arr['from_url'],
+                    'state' => 'online',
+                ];
+                if (!empty($arr['avatar'])) {
+                    $touch['avatar'] = $arr['avatar'];
+                }
+                if (!empty($arr['visiter_name'])) {
+                    $touch['visiter_name'] = $arr['visiter_name'];
+                }
+                $prevExt = [];
+                if (!empty($visiter['extends'])) {
+                    $decodedExt = json_decode($visiter['extends'], true);
+                    if (is_array($decodedExt)) {
+                        $prevExt = $decodedExt;
+                    }
+                }
+                $uaExt = json_decode($arr['extends'], true);
+                if (is_array($uaExt)) {
+                    $touch['extends'] = json_encode(array_merge($prevExt, $uaExt), JSON_UNESCAPED_UNICODE);
+                }
+                model('visiter')->where(['visiter_id' => $visiter_id, 'business_id' => $business_id])->update($touch);
                 // 老用户
                 $service = model('queue')->where(['visiter_id' => $visiter_id, 'business_id' => $business_id, 'state' => 'normal'])->find();
                 //最后服务id
