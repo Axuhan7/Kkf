@@ -872,7 +872,7 @@ class Event extends Controller
 
                     $class = model('group')->where('id', $arr['groupid'])->find();
 
-                    $allnotice = ['msg' => "公告:" . $arr['visiter_name'] . "需要" . $class['groupname'] . "的咨询", 'groupid' => $arr['groupid']];
+                    $allnotice = ['msg' => "公告:" . $arr['visiter_name'] . "需要" . ($class ? $class['groupname'] : '普通咨询') . "的咨询", 'groupid' => $arr['groupid']];
 
                     $pusher->trigger("all" . $arr['business_id'], 'on_notice', array('message' => $allnotice));
 
@@ -914,7 +914,8 @@ class Event extends Controller
                 }
                 session('onesendopenid', null);
                 $newvisiter = model('visiter')->insert($visiter_data);
-                $allnotice = ['msg' => "公告:" . $arr['visiter_name'] . "需要" . $class['groupname'] . "的咨询", 'groupid' => $groupid];
+                // groupid=0 时无分组记录，避免 $class 为 null 导致认领排队 500
+                $allnotice = ['msg' => "公告:" . $arr['visiter_name'] . "需要" . ($class ? $class['groupname'] : '普通咨询') . "的咨询", 'groupid' => $groupid];
 
                 $pusher->trigger("all" . $arr['business_id'], 'on_notice', array('message' => $allnotice));
 
@@ -1144,6 +1145,17 @@ class Event extends Controller
                 }
 
                 model('chats')->where(['visiter_id' => $visiter_id, 'service_id' => 0])->where('business_id', $business_id)->update(['service_id' => $service_data['service_id']]);
+
+                // 仅有离线客服可分配时：走离线问候，避免直接显示「您好！」
+                if (!empty($service_data['state']) && $service_data['state'] == 'offline') {
+                    $tips = $this->appendQueueOfflineTips(['code' => 4, 'msg' => '该客服暂时离开,请留言！也可以转接其他客服'], $business, 0);
+                    if (!empty($tips['offline_greeting'])) {
+                        $service_data['content'] = $tips['offline_greeting'];
+                    }
+                    unset($service_data['open_id']);
+                    unset($service_data['password']);
+                    return array_merge($tips, ['data' => $service_data]);
+                }
 
                 $returndata = ['code' => 0, 'msg' => 'success', 'data' => $service_data];
 
