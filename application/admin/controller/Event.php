@@ -102,10 +102,11 @@ class Event extends Controller
 
             header('HTTP/1.1 403 Forbidden');
             header('Content-Type: application/json; charset=utf-8');
+            // Never echo YMWL_SALT or other secrets: salt is used for service_token /
+            // signed URLs; leaking it enables session forgery.
             echo json_encode([
                 'code' => 403,
                 'msg' => '身份验证失败，请求被拒绝',
-                'debug' => YMWL_SALT // 防止攻击者通过错误信息探测
             ]);
             exit;
         }

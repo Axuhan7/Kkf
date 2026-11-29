@@ -87,7 +87,7 @@ function getstatus(visiter_id) {
                           profile = {};
                       }
                   }
-                  var hasProfile = profile && (profile.email || profile.real_name || profile.id_card || profile.phone || profile.tel || profile.gender || profile.extra);
+                  var hasProfile = profile && (profile.email || profile.real_name || profile.id_card || profile.phone || profile.tel || profile.gender || profile.company || profile.address || profile.extra);
                   if (hasProfile) {
                       $("#app-profile-box").show();
                       $("#app_email").text(profile.email || '-');
@@ -95,6 +95,8 @@ function getstatus(visiter_id) {
                       $("#app_id_card").text(profile.id_card || '-');
                       $("#app_phone").text(profile.phone || profile.tel || '-');
                       $("#app_gender").text(profile.gender || '-');
+                      $("#app_company").text(profile.company || '-');
+                      $("#app_address").text(profile.address || '-');
                       $("#app_synced_at").text(profile.synced_at || '-');
                       if (profile.extra && typeof profile.extra === 'object' && Object.keys(profile.extra).length) {
                           $("#app_extra_wrap").show();
