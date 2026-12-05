@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>执垣七区 · 自动排名计算表</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=ZCOOL+QingKe+HuangYou&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #1a0308;
+      --panel: rgba(48, 10, 16, 0.92);
+      --gold: #f0c75e;
+      --gold-bright: #ffe9a0;
+      --gold-deep: #c8962a;
+      --line: rgba(232, 196, 90, 0.45);
+      --white: #fff8e8;
+      --muted: #e8c98a;
+      --ok: #7ddea0;
+      --warn: #ffb454;
+      --danger: #ff8a7a;
+      --input: rgba(255, 248, 232, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--white);
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse 90% 50% at 50% -10%, rgba(255, 200, 100, 0.28), transparent 55%),
+        radial-gradient(ellipse 50% 40% at 100% 30%, rgba(180, 30, 40, 0.35), transparent 60%),
+        linear-gradient(180deg, #6a121c 0%, #3a0810 42%, #1a0308 100%);
+      line-height: 1.5;
+      padding: 20px 14px 48px;
+    }
+
+    .wrap {
+      width: min(1100px, 100%);
+      margin: 0 auto;
+      display: grid;
+      gap: 18px;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 10px 8px 4px;
+    }
+
+    .hero h1 {
+      font-family: "ZCOOL QingKe HuangYou", "Noto Sans SC", sans-serif;
+      font-size: clamp(1.55rem, 5vw, 2.15rem);
+      letter-spacing: 0.06em;
+      background: linear-gradient(180deg, #fff8d6, #f0c75e 55%, #c89020);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 2px 0 #7a4a08);
+    }
+
+    .hero p {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .rules {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .rule {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      color: #ffe8bc;
+    }
+
+    .rule strong {
+      display: block;
+      color: var(--gold-bright);
+      margin-bottom: 4px;
+      font-size: 0.9rem;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 14px 14px;
+      box-shadow: inset 0 1px 0 rgba(255, 230, 160, 0.18);
+    }
+
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .panel-head h2 {
+      font-size: 1.05rem;
+      color: var(--gold-bright);
+      letter-spacing: 0.04em;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, .file-btn {
+      appearance: none;
+      border: 1px solid var(--gold-deep);
+      background: linear-gradient(180deg, #ffe7a0, #e0b040);
+      color: #2a1208;
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    button.ghost, .file-btn.ghost {
+      background: transparent;
+      color: var(--gold-bright);
+      border-color: var(--line);
+    }
+
+    button.danger {
+      background: transparent;
+      color: var(--danger);
+      border-color: rgba(255, 138, 122, 0.55);
+    }
+
+    button:hover, .file-btn:hover { filter: brightness(1.06); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; filter: none; }
+
+    .file-btn { display: inline-flex; align-items: center; }
+    .file-btn input { display: none; }
+
+    .hint {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid rgba(232, 196, 90, 0.28);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      border-bottom: 1px solid rgba(232, 196, 90, 0.18);
+      padding: 0.55rem 0.5rem;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: rgba(90, 20, 28, 0.85);
+      color: var(--gold-bright);
+      font-weight: 700;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    tbody tr:hover { background: rgba(255, 220, 140, 0.05); }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      min-width: 0;
+      background: var(--input);
+      border: 1px solid rgba(232, 196, 90, 0.35);
+      color: var(--white);
+      border-radius: 6px;
+      padding: 0.4rem 0.5rem;
+      font: inherit;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(240, 199, 94, 0.18);
+    }
+
+    select option { background: #3a0a12; color: var(--white); }
+
+    .num { width: 88px; text-align: right; }
+    .name { min-width: 110px; }
+    .note { min-width: 140px; }
+
+    .rank-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 820px) {
+      .rank-grid { grid-template-columns: 1fr; }
+      table { min-width: 640px; }
+    }
+
+    .board table { min-width: 0; }
+    .board th:first-child,
+    .board td:first-child { width: 4.2em; text-align: center; }
+
+    .rk {
+      color: var(--gold-bright);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .eligible { color: var(--ok); font-weight: 700; }
+    .pending { color: var(--warn); }
+    .out { color: #c9a57a; }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .footer-note {
+      text-align: center;
+      color: #d7b07a;
+      font-size: 0.8rem;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 18px 8px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <h1>执垣七区 · 自动排名计算表</h1>
+      <p>运营中心三期拓新排位赛｜录入有效人数后自动生成团体榜 / 个人榜</p>
+    </header>
+
+    <section class="rules" aria-label="计分规则">
+      <div class="rule">
+        <strong>有效新人</strong>
+        活动期间累计建仓 ≥ 16000 元，并进入领航群。
+      </div>
+      <div class="rule">
+        <strong>团体榜</strong>
+        满 5 个有效人员才可上榜；按有效人数降序排名。
+      </div>
+      <div class="rule">
+        <strong>个人榜</strong>
+        满 3 个有效人员才可上榜；已领 888 现金的名额不计入个人排名。
+      </div>
+      <div class="rule">
+        <strong>互斥说明</strong>
+        团体奖励与个人奖励二选一；领取个人奖励的名额不计入团体和个人榜单。
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>数据录入表</h2>
+        <div class="actions">
+          <button type="button" id="btn-add">新增一行</button>
+          <button type="button" class="ghost" id="btn-sample">填入示例</button>
+          <button type="button" class="ghost" id="btn-export">导出 CSV</button>
+          <label class="file-btn ghost">导入 CSV<input type="file" id="file-import" accept=".csv,text/csv" /></label>
+          <button type="button" class="danger" id="btn-clear">清空</button>
+        </div>
+      </div>
+      <p class="hint">
+        「个人」行：排名人数 = 有效人数 − 已领888人数。<br />
+        「团体」行：直接按有效人数排名；「是否计入榜单」选否时该行不参与排行。
+      </p>
+      <div class="table-scroll">
+        <table id="entry-table">
+          <thead>
+            <tr>
+              <th>类型</th>
+              <th>名称（团体 / 推荐人）</th>
+              <th>有效人数</th>
+              <th>已领888人数</th>
+              <th>计入榜单</th>
+              <th>备注</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="entry-body"></tbody>
+        </table>
+      </div>
+      <div class="meta">
+        <span>周期：2026.12.06 — 2026.12.21</span>
+        <span id="save-status">数据已自动保存在本机浏览器</span>
+      </div>
+    </section>
+
+    <section class="rank-grid">
+      <div class="panel board">
+        <div class="panel-head">
+          <h2>优秀团体榜（自动）</h2>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>排名</th>
+                <th>团体</th>
+                <th>有效人数</th>
+                <th>状态</th>
+              </tr>
+            </thead>
+            <tbody id="team-board"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel board">
+        <div class="panel-head">
+          <h2>优秀个人榜（自动）</h2>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>排名</th>
+                <th>推荐人</th>
+                <th>计入人数</th>
+                <th>状态</th>
+              </tr>
+            </thead>
+            <tbody id="person-board"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <p class="footer-note">执垣七区 · 榜单按当前录入数据即时重算 · 仅保存在本机，导出 CSV 可备份</p>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "zhiyuan-rank-v1";
+    const TEAM_MIN = 5;
+    const PERSON_MIN = 3;
+
+    const entryBody = document.getElementById("entry-body");
+    const teamBoard = document.getElementById("team-board");
+    const personBoard = document.getElementById("person-board");
+    const saveStatus = document.getElementById("save-status");
+
+    /** @type {{id:string,type:"team"|"person",name:string,validCount:number,cash888:number,include:boolean,note:string}[]} */
+    let rows = [];
+
+    function uid() {
+      return "r" + Math.random().toString(36).slice(2, 10);
+    }
+
+    function blankRow(type = "person") {
+      return {
+        id: uid(),
+        type,
+        name: "",
+        validCount: 0,
+        cash888: 0,
+        include: true,
+        note: "",
+      };
+    }
+
+    function sampleRows() {
+      return [
+        { id: uid(), type: "team", name: "华东先锋队", validCount: 12, cash888: 0, include: true, note: "" },
+        { id: uid(), type: "team", name: "华南开拓组", validCount: 8, cash888: 0, include: true, note: "" },
+        { id: uid(), type: "team", name: "华北新星团", validCount: 5, cash888: 0, include: true, note: "" },
+        { id: uid(), type: "team", name: "西南协作组", validCount: 4, cash888: 0, include: true, note: "未满5人" },
+        { id: uid(), type: "person", name: "张三", validCount: 7, cash888: 1, include: true, note: "计入6人" },
+        { id: uid(), type: "person", name: "李四", validCount: 5, cash888: 0, include: true, note: "" },
+        { id: uid(), type: "person", name: "王五", validCount: 3, cash888: 0, include: true, note: "" },
+        { id: uid(), type: "person", name: "赵六", validCount: 4, cash888: 2, include: true, note: "计入2人，暂不上榜" },
+      ];
+    }
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          rows = sampleRows();
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) {
+          rows = parsed.map((r) => ({
+            id: r.id || uid(),
+            type: r.type === "team" ? "team" : "person",
+            name: String(r.name || ""),
+            validCount: Math.max(0, Number(r.validCount) || 0),
+            cash888: Math.max(0, Number(r.cash888) || 0),
+            include: r.include !== false,
+            note: String(r.note || ""),
+          }));
+        } else {
+          rows = sampleRows();
+        }
+      } catch {
+        rows = sampleRows();
+      }
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(rows));
+      const t = new Date();
+      const hh = String(t.getHours()).padStart(2, "0");
+      const mm = String(t.getMinutes()).padStart(2, "0");
+      const ss = String(t.getSeconds()).padStart(2, "0");
+      saveStatus.textContent = "已自动保存 " + hh + ":" + mm + ":" + ss;
+    }
+
+    function personScore(row) {
+      return Math.max(0, (Number(row.validCount) || 0) - (Number(row.cash888) || 0));
+    }
+
+    function assignRanks(list, scoreKey) {
+      const sorted = [...list].sort((a, b) => b[scoreKey] - a[scoreKey] || a.name.localeCompare(b.name, "zh"));
+      let lastScore = null;
+      let lastRank = 0;
+      return sorted.map((item, i) => {
+        const score = item[scoreKey];
+        const rank = score === lastScore ? lastRank : i + 1;
+        lastScore = score;
+        lastRank = rank;
+        return { ...item, rank };
+      });
+    }
+
+    function computeBoards() {
+      const teams = rows
+        .filter((r) => r.type === "team" && r.include && String(r.name).trim())
+        .map((r) => ({
+          name: String(r.name).trim(),
+          score: Math.max(0, Number(r.validCount) || 0),
+        }));
+
+      const people = rows
+        .filter((r) => r.type === "person" && r.include && String(r.name).trim())
+        .map((r) => ({
+          name: String(r.name).trim(),
+          score: personScore(r),
+          raw: Math.max(0, Number(r.validCount) || 0),
+          cash888: Math.max(0, Number(r.cash888) || 0),
+        }));
+
+      return {
+        teams: assignRanks(teams, "score"),
+        people: assignRanks(people, "score"),
+      };
+    }
+
+    function statusHtml(score, min) {
+      if (score >= min) return '<span class="eligible">已上榜</span>';
+      if (score > 0) return '<span class="pending">差 ' + (min - score) + ' 人</span>';
+      return '<span class="out">暂无数据</span>';
+    }
+
+    function renderBoards() {
+      const { teams, people } = computeBoards();
+
+      if (!teams.length) {
+        teamBoard.innerHTML = '<tr><td colspan="4" class="empty">暂无团体数据</td></tr>';
+      } else {
+        teamBoard.innerHTML = teams.map((t) => {
+          const onBoard = t.score >= TEAM_MIN;
+          return (
+            "<tr>" +
+            '<td class="rk">' + (onBoard ? t.rank : "—") + "</td>" +
+            "<td>" + escapeHtml(t.name) + "</td>" +
+            "<td>" + t.score + "</td>" +
+            "<td>" + statusHtml(t.score, TEAM_MIN) + "</td>" +
+            "</tr>"
+          );
+        }).join("");
+      }
+
+      if (!people.length) {
+        personBoard.innerHTML = '<tr><td colspan="4" class="empty">暂无个人数据</td></tr>';
+      } else {
+        personBoard.innerHTML = people.map((p) => {
+          const onBoard = p.score >= PERSON_MIN;
+          return (
+            "<tr>" +
+            '<td class="rk">' + (onBoard ? p.rank : "—") + "</td>" +
+            "<td>" + escapeHtml(p.name) + "</td>" +
+            "<td>" + p.score + (p.cash888 ? ' <span class="out">(-' + p.cash888 + ')</span>' : "") + "</td>" +
+            "<td>" + statusHtml(p.score, PERSON_MIN) + "</td>" +
+            "</tr>"
+          );
+        }).join("");
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function readRowFromDom(tr) {
+      const id = tr.dataset.id;
+      const type = tr.querySelector('[data-f="type"]').value;
+      const name = tr.querySelector('[data-f="name"]').value;
+      const validCount = Math.max(0, parseInt(tr.querySelector('[data-f="validCount"]').value, 10) || 0);
+      let cash888 = Math.max(0, parseInt(tr.querySelector('[data-f="cash888"]').value, 10) || 0);
+      if (type === "team") cash888 = 0;
+      const include = tr.querySelector('[data-f="include"]').value === "1";
+      const note = tr.querySelector('[data-f="note"]').value;
+      return { id, type, name, validCount, cash888, include, note };
+    }
+
+    function syncFromDom() {
+      rows = Array.from(entryBody.querySelectorAll("tr")).map(readRowFromDom);
+      save();
+      renderBoards();
+      refreshCashFields();
+    }
+
+    function refreshCashFields() {
+      entryBody.querySelectorAll("tr").forEach((tr) => {
+        const type = tr.querySelector('[data-f="type"]').value;
+        const cash = tr.querySelector('[data-f="cash888"]');
+        cash.disabled = type === "team";
+        if (type === "team") cash.value = "0";
+      });
+    }
+
+    function renderEntry() {
+      entryBody.innerHTML = rows.map((r) => {
+        return (
+          '<tr data-id="' + r.id + '">' +
+          "<td>" +
+            '<select data-f="type">' +
+              '<option value="team"' + (r.type === "team" ? " selected" : "") + ">团体</option>" +
+              '<option value="person"' + (r.type === "person" ? " selected" : "") + ">个人</option>" +
+            "</select>" +
+          "</td>" +
+          '<td><input class="name" data-f="name" type="text" value="' + escapeHtml(r.name) + '" placeholder="名称" /></td>' +
+          '<td><input class="num" data-f="validCount" type="number" min="0" step="1" value="' + r.validCount + '" /></td>' +
+          '<td><input class="num" data-f="cash888" type="number" min="0" step="1" value="' + r.cash888 + '"' + (r.type === "team" ? " disabled" : "") + " /></td>" +
+          "<td>" +
+            '<select data-f="include">' +
+              '<option value="1"' + (r.include ? " selected" : "") + ">是</option>" +
+              '<option value="0"' + (!r.include ? " selected" : "") + ">否</option>" +
+            "</select>" +
+          "</td>" +
+          '<td><input class="note" data-f="note" type="text" value="' + escapeHtml(r.note) + '" placeholder="可选" /></td>' +
+          '<td><button type="button" class="danger btn-del">删除</button></td>' +
+          "</tr>"
+        );
+      }).join("");
+      renderBoards();
+    }
+
+    function toCsv() {
+      const header = ["类型", "名称", "有效人数", "已领888人数", "计入榜单", "备注"];
+      const lines = [header.join(",")];
+      rows.forEach((r) => {
+        const type = r.type === "team" ? "团体" : "个人";
+        const cells = [
+          type,
+          csvEscape(r.name),
+          String(r.validCount),
+          String(r.type === "team" ? 0 : r.cash888),
+          r.include ? "是" : "否",
+          csvEscape(r.note),
+        ];
+        lines.push(cells.join(","));
+      });
+      return lines.join("\n");
+    }
+
+    function csvEscape(v) {
+      const s = String(v ?? "");
+      if (/[",\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    function parseCsv(text) {
+      const lines = text.replace(/^\uFEFF/, "").trim().split(/\r?\n/);
+      if (lines.length < 2) return [];
+      const out = [];
+      for (let i = 1; i < lines.length; i++) {
+        const cols = splitCsvLine(lines[i]);
+        if (!cols.length || cols.every((c) => !String(c).trim())) continue;
+        const typeRaw = String(cols[0] || "").trim();
+        const type = typeRaw.includes("团") || typeRaw.toLowerCase() === "team" ? "team" : "person";
+        out.push({
+          id: uid(),
+          type,
+          name: String(cols[1] || "").trim(),
+          validCount: Math.max(0, parseInt(cols[2], 10) || 0),
+          cash888: type === "team" ? 0 : Math.max(0, parseInt(cols[3], 10) || 0),
+          include: !["否", "0", "false", "no", "n"].includes(String(cols[4] || "是").trim().toLowerCase()),
+          note: String(cols[5] || "").trim(),
+        });
+      }
+      return out;
+    }
+
+    function splitCsvLine(line) {
+      const result = [];
+      let cur = "";
+      let inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (inQ) {
+          if (ch === '"' && line[i + 1] === '"') {
+            cur += '"';
+            i++;
+          } else if (ch === '"') {
+            inQ = false;
+          } else {
+            cur += ch;
+          }
+        } else if (ch === '"') {
+          inQ = true;
+        } else if (ch === ",") {
+          result.push(cur);
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      result.push(cur);
+      return result;
+    }
+
+    entryBody.addEventListener("input", syncFromDom);
+    entryBody.addEventListener("change", syncFromDom);
+    entryBody.addEventListener("click", (e) => {
+      const btn = e.target.closest(".btn-del");
+      if (!btn) return;
+      const tr = btn.closest("tr");
+      const id = tr.dataset.id;
+      rows = rows.filter((r) => r.id !== id);
+      if (!rows.length) rows = [blankRow()];
+      save();
+      renderEntry();
+    });
+
+    document.getElementById("btn-add").addEventListener("click", () => {
+      rows.push(blankRow());
+      save();
+      renderEntry();
+    });
+
+    document.getElementById("btn-sample").addEventListener("click", () => {
+      if (!confirm("用示例数据覆盖当前表格？")) return;
+      rows = sampleRows();
+      save();
+      renderEntry();
+    });
+
+    document.getElementById("btn-clear").addEventListener("click", () => {
+      if (!confirm("确认清空全部数据？")) return;
+      rows = [blankRow("team"), blankRow("person")];
+      save();
+      renderEntry();
+    });
+
+    document.getElementById("btn-export").addEventListener("click", () => {
+      const blob = new Blob(["\uFEFF" + toCsv()], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "zhiyuan-rank-" + new Date().toISOString().slice(0, 10) + ".csv";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    document.getElementById("file-import").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+      const text = await file.text();
+      const parsed = parseCsv(text);
+      if (!parsed.length) {
+        alert("未能从 CSV 解析到有效行");
+        return;
+      }
+      rows = parsed;
+      save();
+      renderEntry();
+    });
+
+    load();
+    renderEntry();
+  </script>
+</body>
+</html>
