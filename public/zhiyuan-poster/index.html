@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>执垣七区 · 运营中心三期排位赛</title>
+  <meta name="description" content="执垣七区运营中心三期排位赛——优秀团体、优秀个人竞选，重磅黄金与开拓权限等你来夺。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@500;600;700;900&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #07090f;
+      --ink-2: #10141e;
+      --ink-3: #181e2b;
+      --gold: #d4af37;
+      --gold-bright: #f0d78c;
+      --gold-deep: #8a6b1f;
+      --gold-soft: rgba(212, 175, 55, 0.14);
+      --cream: #f3e7c7;
+      --mist: #a8b0c0;
+      --line: rgba(212, 175, 55, 0.28);
+      --danger: #c45c4a;
+      --radius: 2px;
+      --max: 1080px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "Noto Sans SC", sans-serif;
+      background: var(--ink);
+      color: var(--cream);
+      line-height: 1.65;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Atmospheric ground */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(212, 175, 55, 0.18), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 100% 30%, rgba(90, 60, 20, 0.25), transparent 50%),
+        radial-gradient(ellipse 50% 40% at 0% 70%, rgba(40, 55, 90, 0.2), transparent 50%),
+        linear-gradient(180deg, #07090f 0%, #0c1018 40%, #090c12 100%);
+    }
+
+    /* Wall lattice pattern */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      opacity: 0.045;
+      background-image:
+        linear-gradient(var(--gold) 1px, transparent 1px),
+        linear-gradient(90deg, var(--gold) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: radial-gradient(ellipse at center, black 20%, transparent 75%);
+      pointer-events: none;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .wrap {
+      width: min(100% - 2rem, var(--max));
+      margin-inline: auto;
+    }
+
+    /* —— HERO —— */
+    .hero {
+      position: relative;
+      min-height: 100svh;
+      display: grid;
+      align-items: end;
+      padding: 2rem 0 4.5rem;
+      isolation: isolate;
+    }
+
+    .hero-glow {
+      position: absolute;
+      inset: 10% 5% auto;
+      height: 55%;
+      background:
+        radial-gradient(ellipse at 50% 40%, rgba(212, 175, 55, 0.22), transparent 60%),
+        radial-gradient(ellipse at 30% 60%, rgba(240, 215, 140, 0.08), transparent 45%);
+      filter: blur(8px);
+      z-index: -1;
+      animation: pulseGlow 7s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.7; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.04); }
+    }
+
+    .hero-ornament {
+      position: absolute;
+      top: 12%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(520px, 88vw);
+      height: 220px;
+      border: 1px solid var(--line);
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+      opacity: 0.35;
+      pointer-events: none;
+      animation: riseIn 1.4s ease-out both;
+    }
+
+    .hero-ornament::before,
+    .hero-ornament::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      width: 1px;
+      height: 40%;
+      background: linear-gradient(to top, transparent, var(--gold));
+    }
+    .hero-ornament::before { left: 18%; }
+    .hero-ornament::after { right: 18%; }
+
+    .hero-top {
+      position: absolute;
+      top: 1.75rem;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.28em;
+      color: var(--mist);
+      text-transform: uppercase;
+      animation: fadeDown 0.9s ease both;
+    }
+
+    .hero-top span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      white-space: nowrap;
+    }
+
+    .hero-top span::before,
+    .hero-top span::after {
+      content: "";
+      width: 28px;
+      height: 1px;
+      background: var(--line);
+    }
+
+    .hero-content {
+      text-align: center;
+      padding-top: 6rem;
+    }
+
+    .brand {
+      font-family: "Noto Serif SC", serif;
+      font-weight: 900;
+      font-size: clamp(3.2rem, 12vw, 6.8rem);
+      letter-spacing: 0.12em;
+      line-height: 1.05;
+      background: linear-gradient(180deg, #fff6d6 0%, var(--gold-bright) 35%, var(--gold) 70%, var(--gold-deep) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 60px rgba(212, 175, 55, 0.25);
+      animation: brandIn 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      position: relative;
+    }
+
+    .brand-mark {
+      display: block;
+      margin: 1.1rem auto 0;
+      width: 64px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      animation: brandIn 1.1s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .event-title {
+      margin-top: 1.4rem;
+      font-family: "ZCOOL XiaoWei", "Noto Serif SC", serif;
+      font-size: clamp(1.35rem, 4.2vw, 2.15rem);
+      letter-spacing: 0.18em;
+      color: var(--cream);
+      animation: fadeUp 1s 0.25s ease both;
+    }
+
+    .event-sub {
+      margin-top: 0.85rem;
+      font-size: clamp(0.95rem, 2.4vw, 1.1rem);
+      color: var(--mist);
+      letter-spacing: 0.08em;
+      font-weight: 300;
+      animation: fadeUp 1s 0.4s ease both;
+    }
+
+    .cta-row {
+      margin-top: 2.4rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      justify-content: center;
+      animation: fadeUp 1s 0.55s ease both;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0.75rem 1.6rem;
+      border: 1px solid var(--gold);
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.22), rgba(212, 175, 55, 0.05));
+      color: var(--gold-bright);
+      font-size: 0.92rem;
+      letter-spacing: 0.14em;
+      transition: background 0.25s, transform 0.25s, box-shadow 0.25s;
+    }
+
+    .btn:hover {
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.38), rgba(212, 175, 55, 0.12));
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(212, 175, 55, 0.15);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: rgba(168, 176, 192, 0.35);
+      color: var(--mist);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--gold);
+      color: var(--gold-bright);
+      background: rgba(212, 175, 55, 0.06);
+      box-shadow: none;
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 1.4rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--mist);
+      font-size: 0.7rem;
+      letter-spacing: 0.22em;
+      animation: bob 2.4s ease-in-out infinite;
+    }
+
+    .scroll-hint i {
+      width: 1px;
+      height: 28px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+    }
+
+    @keyframes bob {
+      0%, 100% { transform: translate(-50%, 0); opacity: 0.55; }
+      50% { transform: translate(-50%, 6px); opacity: 1; }
+    }
+
+    @keyframes brandIn {
+      from { opacity: 0; transform: translateY(28px) scale(0.96); filter: blur(6px); }
+      to { opacity: 1; transform: none; filter: none; }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-12px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateX(-50%) scaleY(0.7); }
+      to { opacity: 0.35; transform: translateX(-50%) scaleY(1); }
+    }
+
+    /* —— SECTIONS —— */
+    section {
+      padding: 4.5rem 0;
+      position: relative;
+    }
+
+    section + section {
+      border-top: 1px solid rgba(212, 175, 55, 0.1);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .reveal.in {
+      opacity: 1;
+      transform: none;
+    }
+
+    .sec-head {
+      margin-bottom: 2.2rem;
+      max-width: 36rem;
+    }
+
+    .sec-num {
+      display: inline-block;
+      font-family: "Noto Serif SC", serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.28em;
+      color: var(--gold);
+      margin-bottom: 0.7rem;
+    }
+
+    .sec-title {
+      font-family: "Noto Serif SC", serif;
+      font-weight: 700;
+      font-size: clamp(1.55rem, 4vw, 2.1rem);
+      letter-spacing: 0.08em;
+      line-height: 1.3;
+    }
+
+    .sec-desc {
+      margin-top: 0.75rem;
+      color: var(--mist);
+      font-size: 0.95rem;
+      font-weight: 300;
+    }
+
+    /* Rules strip */
+    .rule-grid {
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 720px) {
+      .rule-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+    }
+
+    .rule-block h3 {
+      font-family: "Noto Serif SC", serif;
+      font-size: 1.05rem;
+      color: var(--gold-bright);
+      letter-spacing: 0.1em;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.55rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .rule-block ul {
+      list-style: none;
+      display: grid;
+      gap: 0.7rem;
+    }
+
+    .rule-block li {
+      position: relative;
+      padding-left: 1.1rem;
+      color: #d7dce8;
+      font-size: 0.95rem;
+    }
+
+    .rule-block li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.55em;
+      width: 5px;
+      height: 5px;
+      background: var(--gold);
+      border-radius: 50%;
+      box-shadow: 0 0 8px rgba(212, 175, 55, 0.6);
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-top: 1.6rem;
+    }
+
+    .tag {
+      padding: 0.35rem 0.8rem;
+      border: 1px solid var(--line);
+      color: var(--gold-bright);
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      background: var(--gold-soft);
+    }
+
+    /* Rankings */
+    .rank-list {
+      display: grid;
+      gap: 0;
+    }
+
+    .rank-item {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 1rem 1.25rem;
+      padding: 1.25rem 0;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.12);
+      align-items: baseline;
+      transition: background 0.25s;
+    }
+
+    .rank-item:first-child {
+      padding-top: 0.4rem;
+    }
+
+    .rank-item:hover {
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.06), transparent 70%);
+    }
+
+    .rank-no {
+      font-family: "Noto Serif SC", serif;
+      font-weight: 700;
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      line-height: 1;
+      min-width: 2.4ch;
+      background: linear-gradient(180deg, var(--gold-bright), var(--gold-deep));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .rank-item:nth-child(1) .rank-no {
+      font-size: clamp(2rem, 5vw, 2.8rem);
+    }
+
+    .rank-prize {
+      font-size: clamp(1rem, 2.5vw, 1.15rem);
+      color: var(--cream);
+      letter-spacing: 0.04em;
+    }
+
+    .rank-prize em {
+      font-style: normal;
+      color: var(--gold-bright);
+      font-family: "Noto Serif SC", serif;
+    }
+
+    .bonus-banner {
+      margin-top: 1.8rem;
+      padding: 1.25rem 1.35rem;
+      border-left: 2px solid var(--gold);
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.12), transparent);
+    }
+
+    .bonus-banner strong {
+      display: block;
+      font-family: "Noto Serif SC", serif;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--gold-bright);
+      margin-bottom: 0.35rem;
+    }
+
+    .bonus-banner p {
+      color: var(--mist);
+      font-size: 0.92rem;
+      font-weight: 300;
+    }
+
+    /* Personal + referral */
+    .split {
+      display: grid;
+      gap: 2.5rem;
+    }
+
+    @media (min-width: 800px) {
+      .split { grid-template-columns: 1.15fr 0.85fr; gap: 3rem; align-items: start; }
+    }
+
+    .note {
+      margin-top: 1.2rem;
+      font-size: 0.88rem;
+      color: var(--mist);
+      border-top: 1px dashed rgba(212, 175, 55, 0.25);
+      padding-top: 1rem;
+    }
+
+    .cash-panel {
+      padding: 1.6rem 1.4rem;
+      background:
+        linear-gradient(160deg, rgba(212, 175, 55, 0.16), transparent 55%),
+        var(--ink-2);
+      border: 1px solid var(--line);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cash-panel::after {
+      content: "";
+      position: absolute;
+      top: -40%;
+      right: -20%;
+      width: 180px;
+      height: 180px;
+      background: radial-gradient(circle, rgba(240, 215, 140, 0.2), transparent 70%);
+      pointer-events: none;
+      animation: pulseGlow 5s ease-in-out infinite;
+    }
+
+    .cash-panel .label {
+      font-size: 0.78rem;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      margin-bottom: 0.6rem;
+    }
+
+    .cash-panel .amount {
+      font-family: "Noto Serif SC", serif;
+      font-size: clamp(2.4rem, 6vw, 3.4rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: linear-gradient(180deg, #fff6d6, var(--gold));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1.1;
+    }
+
+    .cash-panel .unit {
+      font-size: 1rem;
+      letter-spacing: 0.12em;
+      margin-left: 0.15em;
+    }
+
+    .cash-panel p {
+      margin-top: 0.85rem;
+      color: var(--mist);
+      font-size: 0.9rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Threshold */
+    .threshold {
+      display: grid;
+      gap: 1rem;
+    }
+
+    @media (min-width: 640px) {
+      .threshold { grid-template-columns: 1fr 1fr; }
+    }
+
+    .th-item {
+      padding: 1.4rem 1.3rem;
+      background: var(--ink-2);
+      border-top: 2px solid var(--gold);
+    }
+
+    .th-item h3 {
+      font-family: "Noto Serif SC", serif;
+      font-size: 1.05rem;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.55rem;
+      color: var(--gold-bright);
+    }
+
+    .th-item p {
+      color: #c5cbd8;
+      font-size: 0.94rem;
+    }
+
+    .th-item .hl {
+      color: var(--cream);
+      font-weight: 500;
+    }
+
+    /* Declarations */
+    .decl-list {
+      list-style: none;
+      display: grid;
+      gap: 0.9rem;
+      counter-reset: decl;
+    }
+
+    .decl-list li {
+      counter-increment: decl;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.85rem;
+      align-items: start;
+      font-size: 0.95rem;
+      color: #d0d5e0;
+    }
+
+    .decl-list li::before {
+      content: counter(decl, decimal-leading-zero);
+      font-family: "Noto Serif SC", serif;
+      color: var(--gold);
+      font-size: 0.95rem;
+      letter-spacing: 0.05em;
+      padding-top: 0.1em;
+    }
+
+    .warning {
+      margin-top: 2rem;
+      padding: 1.4rem 1.35rem;
+      border: 1px solid rgba(196, 92, 74, 0.45);
+      background: linear-gradient(135deg, rgba(196, 92, 74, 0.14), rgba(7, 9, 15, 0.4));
+      position: relative;
+    }
+
+    .warning::before {
+      content: "严禁违规";
+      position: absolute;
+      top: -0.65rem;
+      left: 1rem;
+      padding: 0 0.55rem;
+      background: var(--ink);
+      color: var(--danger);
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      font-family: "Noto Serif SC", serif;
+    }
+
+    .warning p {
+      color: #e8c8c2;
+      font-size: 0.9rem;
+      line-height: 1.75;
+    }
+
+    /* Footer seal */
+    .seal {
+      padding: 3.5rem 0 4.5rem;
+      text-align: center;
+      border-top: 1px solid rgba(212, 175, 55, 0.12);
+    }
+
+    .seal-brand {
+      font-family: "Noto Serif SC", serif;
+      font-weight: 700;
+      font-size: 1.35rem;
+      letter-spacing: 0.35em;
+      color: var(--gold);
+    }
+
+    .seal-date {
+      margin-top: 0.7rem;
+      color: var(--mist);
+      font-size: 0.88rem;
+      letter-spacing: 0.16em;
+    }
+
+    .seal-line {
+      margin: 1.4rem auto;
+      width: 48px;
+      height: 1px;
+      background: var(--gold);
+      opacity: 0.5;
+    }
+
+    /* Shimmer accent on gold text occasionally */
+    .shimmer {
+      background-size: 200% 100%;
+      animation: shimmer 4.5s linear infinite;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 100% 0; }
+      100% { background-position: -100% 0; }
+    }
+
+    .brand.shimmer {
+      background-image: linear-gradient(
+        100deg,
+        #8a6b1f 0%,
+        #d4af37 25%,
+        #fff6d6 45%,
+        #d4af37 55%,
+        #8a6b1f 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    @media (max-width: 520px) {
+      .hero { padding-bottom: 3.5rem; }
+      .hero-content { padding-top: 5rem; }
+      .hero-top {
+        font-size: 0.65rem;
+        letter-spacing: 0.16em;
+      }
+      .hero-top span::before,
+      .hero-top span::after {
+        width: 12px;
+      }
+      .brand { letter-spacing: 0.08em; }
+      .event-title { letter-spacing: 0.1em; }
+      .cta-row { flex-direction: column; align-items: stretch; }
+      .rank-item { gap: 0.65rem 1rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero wrap">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="hero-ornament" aria-hidden="true"></div>
+    <div class="hero-top">
+      <span>PHASE III</span>
+      <span>2026.12.05</span>
+    </div>
+    <div class="hero-content">
+      <h1 class="brand shimmer">执垣七区</h1>
+      <div class="brand-mark" aria-hidden="true"></div>
+      <p class="event-title">运营中心三期排位赛</p>
+      <p class="event-sub">优秀团体 · 优秀个人竞选 · 领航群规则</p>
+      <div class="cta-row">
+        <a class="btn" href="#team">查看团体榜奖励</a>
+        <a class="btn btn-ghost" href="#personal">优秀个人重磅奖励</a>
+      </div>
+    </div>
+    <div class="scroll-hint" aria-hidden="true">
+      <span>SCROLL</span>
+      <i></i>
+    </div>
+  </header>
+
+  <main>
+    <section id="rules">
+      <div class="wrap reveal">
+        <div class="sec-head">
+          <div class="sec-num">01 / 参赛规则</div>
+          <h2 class="sec-title">优秀团体、优秀个人竞选</h2>
+          <p class="sec-desc">个人或组队均可参赛，奖励二选一，不叠加。</p>
+        </div>
+        <div class="rule-grid">
+          <div class="rule-block">
+            <h3>团体报名</h3>
+            <ul>
+              <li>推选 1 名发起人</li>
+              <li>找区域管理登记</li>
+              <li>满 5 个有效人员才可上榜</li>
+            </ul>
+          </div>
+          <div class="rule-block">
+            <h3>个人参赛</h3>
+            <ul>
+              <li>个人参赛无需报备</li>
+              <li>满 3 个有效人员才可上榜</li>
+              <li>榜单每日实时更新</li>
+            </ul>
+          </div>
+        </div>
+        <div class="tag-row">
+          <span class="tag">奖励二选一</span>
+          <span class="tag">团队 / 个人互斥</span>
+          <span class="tag">区域管理终审</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="team">
+      <div class="wrap reveal">
+        <div class="sec-head">
+          <div class="sec-num">02 / 团体榜</div>
+          <h2 class="sec-title">满五人起榜 · 黄金与开拓权</h2>
+          <p class="sec-desc">不足 5 人没有排名资格；前五名额外解锁运营中心开拓权限。</p>
+        </div>
+        <ol class="rank-list">
+          <li class="rank-item">
+            <span class="rank-no">01</span>
+            <div class="rank-prize">华东地区任意景点 <em>3 日高端游</em>（价值 20000 元）</div>
+          </li>
+          <li class="rank-item">
+            <span class="rank-no">02</span>
+            <div class="rank-prize"><em>22 克</em> 足金黄金</div>
+          </li>
+          <li class="rank-item">
+            <span class="rank-no">03</span>
+            <div class="rank-prize"><em>18 克</em> 足金黄金</div>
+          </li>
+          <li class="rank-item">
+            <span class="rank-no">04</span>
+            <div class="rank-prize"><em>15 克</em> 足金黄金</div>
+          </li>
+          <li class="rank-item">
+            <span class="rank-no">05</span>
+            <div class="rank-prize"><em>10 克</em> 足金黄金</div>
+          </li>
+        </ol>
+        <div class="bonus-banner">
+          <strong>前五额外权益</strong>
+          <p>解锁运营中心开拓权限；选址、装修、硬件配套由执垣七区承担。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="personal">
+      <div class="wrap reveal">
+        <div class="split">
+          <div>
+            <div class="sec-head">
+              <div class="sec-num">03 / 优秀个人榜</div>
+              <h2 class="sec-title">重磅金奖牌奖励</h2>
+              <p class="sec-desc">满 3 个有效人员才可上榜；领取个人 888 元现金奖励者人数不计入个人排名。</p>
+            </div>
+            <ol class="rank-list">
+              <li class="rank-item">
+                <span class="rank-no">01</span>
+                <div class="rank-prize">可获得 <em>25 克</em> 金奖牌</div>
+              </li>
+              <li class="rank-item">
+                <span class="rank-no">02</span>
+                <div class="rank-prize">可获得 <em>15 克</em> 金奖牌</div>
+              </li>
+              <li class="rank-item">
+                <span class="rank-no">03</span>
+                <div class="rank-prize">可获得 <em>10 克</em> 金奖牌</div>
+              </li>
+            </ol>
+          </div>
+          <div id="referral">
+            <div class="sec-head">
+              <div class="sec-num">04 / 个人推荐</div>
+              <h2 class="sec-title">单推达标现金奖</h2>
+            </div>
+            <div class="cash-panel">
+              <div class="label">新人达标 · 推荐人得</div>
+              <div class="amount">888<span class="unit">元</span></div>
+              <p>优秀个人单个推荐：新人达标，推荐人获得现金奖励。领取个人奖励的名额不计入团队和个人榜单。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="threshold">
+      <div class="wrap reveal">
+        <div class="sec-head">
+          <div class="sec-num">05 / 达标门槛</div>
+          <h2 class="sec-title">有效新人与团队资格</h2>
+        </div>
+        <div class="threshold">
+          <div class="th-item">
+            <h3>有效新人</h3>
+            <p>活动期累计建仓 <span class="hl">≥ 16000 元</span>，并成功加入领航群。</p>
+          </div>
+          <div class="th-item">
+            <h3>团队上榜</h3>
+            <p>满 <span class="hl">5 人</span>起榜；不足 5 人没有排名资格。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="notice">
+      <div class="wrap reveal">
+        <div class="sec-head">
+          <div class="sec-num">06 / 重要申明</div>
+          <h2 class="sec-title">资格、奖励与审核</h2>
+        </div>
+        <ol class="decl-list">
+          <li>团队奖励与个人奖励互斥，不能同时领取。</li>
+          <li>禁止虚假冲量，违规取消资格与所有奖励。</li>
+          <li>人数审核：推荐人初审，区域管理终审。</li>
+        </ol>
+        <div class="warning">
+          <p>
+            严禁推荐羊毛群体、恶意拉人头行为、创建小号、虚假冲量。
+            以上违规者则取消积分、一切奖励及参赛资格，并移除执垣七区任何交流群，永不录用！
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="seal wrap reveal">
+    <div class="seal-brand">执垣七区</div>
+    <div class="seal-line"></div>
+    <div class="seal-date">2026 年 12 月 5 日</div>
+  </footer>
+
+  <script>
+    const reveals = document.querySelectorAll(".reveal");
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("in");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.16, rootMargin: "0px 0px -40px 0px" }
+    );
+    reveals.forEach((el) => io.observe(el));
+  </script>
+</body>
+</html>
