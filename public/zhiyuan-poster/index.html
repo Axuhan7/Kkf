@@ -38,12 +38,12 @@
       overflow: hidden;
       padding: 28px 18px 36px;
       background:
-        radial-gradient(ellipse 90% 40% at 50% -5%, rgba(255, 170, 60, 0.45), transparent 55%),
-        radial-gradient(ellipse 60% 35% at 15% 25%, rgba(255, 80, 60, 0.35), transparent 50%),
-        radial-gradient(ellipse 55% 30% at 90% 55%, rgba(255, 140, 50, 0.28), transparent 50%),
-        radial-gradient(ellipse 70% 40% at 40% 85%, rgba(180, 30, 40, 0.5), transparent 55%),
-        linear-gradient(180deg, #7a121c 0%, #5c0c16 28%, #4a0812 62%, #3d0610 100%);
-      box-shadow: 0 0 0 1px rgba(240, 199, 94, 0.15);
+        radial-gradient(ellipse 100% 42% at 50% -8%, rgba(255, 190, 80, 0.55), transparent 58%),
+        radial-gradient(ellipse 70% 38% at 8% 22%, rgba(255, 70, 70, 0.38), transparent 52%),
+        radial-gradient(ellipse 60% 34% at 95% 48%, rgba(255, 150, 60, 0.32), transparent 52%),
+        radial-gradient(ellipse 80% 45% at 45% 92%, rgba(160, 20, 40, 0.55), transparent 58%),
+        linear-gradient(180deg, #8a1622 0%, #641018 26%, #4c0a14 58%, #36060f 100%);
+      box-shadow: 0 0 0 1px rgba(240, 199, 94, 0.18);
     }
 
     /* light ribbons */
@@ -111,28 +111,33 @@
     .title {
       text-align: center;
       font-family: "ZCOOL QingKe HuangYou", "Noto Sans SC", sans-serif;
-      font-size: clamp(1.55rem, 5.8vw, 2.15rem);
-      letter-spacing: 0.04em;
-      line-height: 1.35;
-      padding: 4px 6px 10px;
-      background: linear-gradient(180deg, #fff4c4 0%, #f0c75e 38%, #d4a028 78%, #a87210 100%);
+      font-size: clamp(1.62rem, 6vw, 2.28rem);
+      letter-spacing: 0.05em;
+      line-height: 1.32;
+      padding: 2px 6px 12px;
+      background: linear-gradient(180deg, #fff8d6 0%, #ffe08a 28%, #f0c75e 55%, #c89020 82%, #9a6810 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      filter: drop-shadow(0 2px 0 #7a4a08) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+      filter:
+        drop-shadow(0 1px 0 #fff3c0)
+        drop-shadow(0 3px 0 #7a4a08)
+        drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));
       animation: fadeUp 0.8s 0.1s ease both;
     }
 
     /* Panels */
     .panel {
       position: relative;
-      background: linear-gradient(180deg, rgba(90, 14, 22, 0.88), rgba(55, 6, 12, 0.9));
+      background: linear-gradient(165deg, rgba(98, 16, 24, 0.92), rgba(48, 6, 12, 0.94));
       border: 1.5px solid var(--gold-border);
       border-radius: 14px;
-      padding: 1.15rem 0.95rem 1rem;
+      padding: 1.2rem 1rem 1.05rem;
       box-shadow:
-        inset 0 1px 0 rgba(255, 220, 140, 0.18),
-        0 6px 18px rgba(0, 0, 0, 0.28);
+        inset 0 1px 0 rgba(255, 220, 140, 0.22),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+        0 0 0 1px rgba(255, 210, 120, 0.08),
+        0 8px 22px rgba(0, 0, 0, 0.32);
       animation: fadeUp 0.7s ease both;
     }
 
@@ -328,21 +333,60 @@
     }
 
     .footer {
+      position: relative;
       display: flex;
-      flex-direction: column;
+      justify-content: flex-end;
       align-items: flex-end;
-      gap: 0.15rem;
-      padding: 0.6rem 0.35rem 0.2rem;
+      min-height: 118px;
+      padding: 1.1rem 0.35rem 0.55rem;
       color: #fff;
-      font-size: 0.95rem;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
       animation: fadeUp 0.7s 0.55s ease both;
     }
 
-    .footer .org {
+    .footer-text {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.25rem;
+      text-align: right;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+      padding: 0.55rem 0.85rem 0.45rem 0;
+    }
+
+    .footer-text .date {
+      font-size: 0.95rem;
+      letter-spacing: 0.06em;
+    }
+
+    .footer-text .org {
       font-weight: 700;
-      letter-spacing: 0.18em;
-      font-size: 1.05rem;
+      letter-spacing: 0.22em;
+      font-size: 1.08rem;
+    }
+
+    /* 专用防伪章：盖在日期与「执垣七区」上面 */
+    .seal {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 128px;
+      height: 128px;
+      object-fit: contain;
+      z-index: 2;
+      pointer-events: none;
+      transform: rotate(-16deg);
+      filter:
+        drop-shadow(0 1px 0 rgba(120, 0, 0, 0.22))
+        drop-shadow(0 6px 14px rgba(0, 0, 0, 0.32));
+      opacity: 0.92;
+      animation: sealIn 0.9s 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    @keyframes sealIn {
+      from { opacity: 0; transform: rotate(-16deg) scale(1.2); }
+      to { opacity: 0.92; transform: rotate(-16deg) scale(1); }
     }
 
     @keyframes fadeUp {
@@ -363,12 +407,16 @@
       .art { max-width: 96px; }
       .art-medals { max-width: 92px; }
       .logo { width: 76px; height: 76px; }
+      .footer { min-height: 104px; }
+      .seal { width: 112px; height: 112px; right: -2px; bottom: -2px; }
     }
 
     @media (min-width: 640px) {
       .poster { padding: 36px 28px 44px; }
       .inner { gap: 16px; }
       .panel { padding: 1.3rem 1.2rem 1.15rem; }
+      .footer { min-height: 136px; }
+      .seal { width: 148px; height: 148px; right: 4px; bottom: 2px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -469,8 +517,11 @@
       </section>
 
       <footer class="footer">
-        <div>2026年12月5号</div>
-        <div class="org">执垣七区</div>
+        <div class="footer-text">
+          <div class="date">2026年12月5号</div>
+          <div class="org">执垣七区</div>
+        </div>
+        <img class="seal" src="assets/zhitan-seal-clear.png" alt="执坦团队专用防伪章" width="108" height="108" />
       </footer>
     </div>
   </article>
