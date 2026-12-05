@@ -363,23 +363,25 @@
       font-size: 1.08rem;
     }
 
-    /* 专用章：盖在日期旁 */
+    /* 专用防伪章：盖在日期旁 */
     .seal {
-      width: 92px;
-      height: 92px;
+      width: 108px;
+      height: 108px;
       object-fit: contain;
       flex-shrink: 0;
-      transform: rotate(-14deg);
+      transform: rotate(-12deg);
       filter:
-        drop-shadow(0 2px 0 rgba(90, 10, 30, 0.35))
-        drop-shadow(0 8px 16px rgba(0, 0, 0, 0.35));
-      margin: 0 -4px -6px 0;
+        drop-shadow(0 1px 0 rgba(120, 0, 0, 0.25))
+        drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
+      margin: 0 -2px -8px 2px;
+      mix-blend-mode: multiply;
+      opacity: 0.96;
       animation: sealIn 0.9s 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) both;
     }
 
     @keyframes sealIn {
-      from { opacity: 0; transform: rotate(-14deg) scale(1.25); }
-      to { opacity: 1; transform: rotate(-14deg) scale(1); }
+      from { opacity: 0; transform: rotate(-12deg) scale(1.2); }
+      to { opacity: 0.96; transform: rotate(-12deg) scale(1); }
     }
 
     @keyframes fadeUp {
@@ -400,14 +402,14 @@
       .art { max-width: 96px; }
       .art-medals { max-width: 92px; }
       .logo { width: 76px; height: 76px; }
-      .seal { width: 78px; height: 78px; }
+      .seal { width: 92px; height: 92px; }
     }
 
     @media (min-width: 640px) {
       .poster { padding: 36px 28px 44px; }
       .inner { gap: 16px; }
       .panel { padding: 1.3rem 1.2rem 1.15rem; }
-      .seal { width: 108px; height: 108px; }
+      .seal { width: 124px; height: 124px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -512,7 +514,7 @@
           <div class="date">2026年12月5号</div>
           <div class="org">执垣七区</div>
         </div>
-        <img class="seal" src="assets/zy-seal.png" alt="执垣七区专用章" width="92" height="92" />
+        <img class="seal" src="assets/zhitan-seal-clear.png" alt="执坦团队专用防伪章" width="108" height="108" />
       </footer>
     </div>
   </article>

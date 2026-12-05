@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <path id="topArc" d="M 95,300 A 205,205 0 0,1 505,300" fill="none"/>
+    <path id="botArc" d="M 118,300 A 182,182 0 0,0 482,300" fill="none"/>
+  </defs>
+  <!-- transparent bg -->
+  <circle cx="300" cy="300" r="278" fill="none" stroke="#D21C20" stroke-width="18"/>
+  <circle cx="300" cy="300" r="248" fill="none" stroke="#D21C20" stroke-width="7"/>
+  <!-- center star -->
+  <polygon
+    fill="#D21C20"
+    points="300,198 322,268 396,268 336,312 358,384 300,342 242,384 264,312 204,268 278,268"/>
+  <!-- top text -->
+  <text fill="#D21C20" font-size="34" font-weight="700" font-family="Noto Sans CJK SC, Noto Sans SC, Source Han Sans SC, PingFang SC, Microsoft YaHei, sans-serif" letter-spacing="6">
+    <textPath href="#topArc" startOffset="50%" text-anchor="middle">执坦团队专用防伪章</textPath>
+  </text>
+  <!-- bottom number -->
+  <text fill="#D21C20" font-size="28" font-weight="700" font-family="Noto Sans CJK SC, DejaVu Sans, Arial, sans-serif" letter-spacing="4">
+    <textPath href="#botArc" startOffset="50%" text-anchor="middle">3256415876</textPath>
+  </text>
+</svg>
