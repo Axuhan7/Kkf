@@ -101,19 +101,12 @@
     }
 
     .logo {
-      width: 78px;
-      height: 78px;
-      border-radius: 50%;
-      background: #fff;
-      display: grid;
-      place-items: center;
-      box-shadow:
-        0 0 0 4px rgba(255, 255, 255, 0.35),
-        0 8px 24px rgba(0, 0, 0, 0.35);
-      position: relative;
+      width: 88px;
+      height: 88px;
+      display: block;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.4));
     }
-
-    .logo svg { width: 52px; height: 52px; }
 
     .title {
       text-align: center;
@@ -369,8 +362,7 @@
       }
       .art { max-width: 96px; }
       .art-medals { max-width: 92px; }
-      .logo { width: 68px; height: 68px; }
-      .logo svg { width: 44px; height: 44px; }
+      .logo { width: 76px; height: 76px; }
     }
 
     @media (min-width: 640px) {
@@ -391,23 +383,7 @@
   <article class="poster">
     <div class="inner">
       <div class="logo-wrap">
-        <div class="logo" aria-label="ZY">
-          <svg viewBox="0 0 100 100" role="img" aria-hidden="true">
-            <defs>
-              <linearGradient id="zGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#ff5ac8"/>
-                <stop offset="100%" stop-color="#a33bff"/>
-              </linearGradient>
-              <linearGradient id="yGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#ff4d5e"/>
-                <stop offset="100%" stop-color="#c01030"/>
-              </linearGradient>
-            </defs>
-            <!-- speech bubble soft ring already from white circle -->
-            <text x="28" y="62" font-family="Arial Black, Arial, sans-serif" font-size="46" font-weight="900" fill="url(#zGrad)">Z</text>
-            <text x="48" y="78" font-family="Arial Black, Arial, sans-serif" font-size="46" font-weight="900" fill="url(#yGrad)">Y</text>
-          </svg>
-        </div>
+        <img class="logo" src="assets/zy-logo.png" alt="执垣七区 ZY" width="88" height="88" />
       </div>
 
       <h1 class="title">《执垣七区》优秀团体、优秀个人竞选</h1>
